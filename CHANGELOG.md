@@ -1,3 +1,14 @@
+## [2.1.6] - 2026-12-03
+
+### Fixed
+- Cleaned up some glow options that behaved not the way I wanted.
+
+### Changed
+- Changed how the LibEditMode is incorporated into the AddOn with namespaced.
+- Changed the name of the Trinket frame to TrinketTrackerFrame
+
+---
+
 ## [2.1.5] - 2026-11-27
 
 ### Added

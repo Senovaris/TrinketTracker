@@ -4,7 +4,7 @@ local popupSliders = {}
 local glowActive = false
 local popupTitle
 
-local function BuildGlowPopup()
+local function buildGlowPopup()
 	for _, settings in ipairs(popupSliders) do
 		settings:Hide()
 		settings:SetParent(nil)
@@ -28,8 +28,8 @@ local function BuildGlowPopup()
 			if glowActive then
 				for _, frame in ipairs({ TT.trinket1, TT.trinket2 }) do
 					if frame:IsShown() then
-						TT.HideReadyGlow(frame)
-						TT.ShowReadyGlow(frame)
+						TT.hideReadyGlow(frame)
+						TT.showReadyGlow(frame)
 					end
 				end
 			end
@@ -46,8 +46,8 @@ local function BuildGlowPopup()
 		if glowActive then
 			for _, frame in ipairs({ TT.trinket1, TT.trinket2 }) do
 				if frame:IsShown() then
-					TT.HideReadyGlow(frame)
-					TT.ShowReadyGlow(frame)
+					TT.hideReadyGlow(frame)
+					TT.showReadyGlow(frame)
 				end
 			end
 		end
@@ -73,8 +73,38 @@ local function BuildGlowPopup()
 	glowPopup:SetHeight(math.abs(y) + 20)
 end
 
+function TT.applyTestGlow()
+	if not glowActive then
+		return
+	end
+	for _, frame in ipairs({ TT.trinket1, TT.trinket2 }) do
+		if frame:IsShown() then
+			TT.startReadyGlow(frame)
+		end
+	end
+end
+
+local function stopTestGlow()
+	if not glowActive then
+		return
+	end
+	glowActive = false
+	for _, frame in ipairs({ TT.trinket1, TT.trinket2 }) do
+		TT.stopReadyGlow(frame)
+	end
+	glowPopup:Hide()
+end
+
+function TT.onGlowChanged()
+	TT.RefreshActiveGlows()
+	if glowActive then
+		glowPopup:Show()
+		buildGlowPopup()
+	end
+end
+
 -- initialization function
-function TT.InitGlowOptions(panel, layoutEngine)
+function TT.InitGlowOptions(panel, layoutEngine, glowDropDown)
 	-- Create popup frame
 	glowPopup = CreateFrame("Frame", nil, panel, "BackdropTemplate")
 	glowPopup:SetSize(335, 260)
@@ -92,7 +122,7 @@ function TT.InitGlowOptions(panel, layoutEngine)
 	popupTitle:SetPoint("TOP", 0, -10)
 	popupTitle:SetTextColor(1, 0.4, 0, 1)
 	glowPopup:SetScript("OnShow", function()
-		BuildGlowPopup()
+		buildGlowPopup()
 	end)
 	local testGlowButtonRow = layoutEngine:Row({
 		{
@@ -104,16 +134,16 @@ function TT.InitGlowOptions(panel, layoutEngine)
 				for _, frame in ipairs({ TT.trinket1, TT.trinket2 }) do
 					if frame:IsShown() then
 						if glowActive then
-							TT.ShowReadyGlow(frame)
+							TT.showReadyGlow(frame)
 							frame._ttReadyGlow = true
 						else
-							TT.HideReadyGlow(frame)
-							frame._ttReadyGlow = true
+							TT.hideReadyGlow(frame)
+							frame._ttReadyGlow = false
 						end
 					end
 				end
 				if glowActive then
-					BuildGlowPopup()
+					buildGlowPopup()
 					glowPopup:Show()
 				else
 					glowPopup:Hide()
@@ -121,6 +151,7 @@ function TT.InitGlowOptions(panel, layoutEngine)
 			end,
 		},
 	})
+	panel:HookScript("OnHide", stopTestGlow)
 	testGlowButtonRow:ClearAllPoints()
-	testGlowButtonRow:SetPoint("TOPLEFT", glowDropdown, "BOTTOMLEFT", 0, -8)
+	testGlowButtonRow:SetPoint("TOPLEFT", glowDropDown, "BOTTOMLEFT", 0, -8)
 end

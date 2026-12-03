@@ -68,10 +68,10 @@ function TT.UpdateTrinket(frame, slotID)
 			frame._ttWasReady = isReady
 		else
 			if isReady and not frame._ttWasReady then
-				TT.ShowReadyGlow(frame)
+				TT.showReadyGlow(frame)
 				frame._ttReadyGlow = true
 				C_Timer.After(3, function()
-					TT.HideReadyGlow(frame)
+					TT.hideReadyGlow(frame)
 				end)
 			end
 			frame._ttWasReady = isReady

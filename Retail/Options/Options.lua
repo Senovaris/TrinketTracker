@@ -97,9 +97,10 @@ layoutDropdown, glowDropdown = L1:Row({
 		end,
 		setValue = function(val)
 			for _, frame in ipairs({ TT.trinket1, TT.trinket2 }) do
-				TT.HideReadyGlow(frame)
+				TT.hideReadyGlow(frame)
 			end
 			TTDB.glowType = val
+			TT.onGlowChanged()
 		end,
 	},
 })

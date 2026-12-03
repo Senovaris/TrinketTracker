@@ -1,7 +1,14 @@
-local MINOR = 13
-local lib, minor = LibStub('LibEditMode')
-if minor > MINOR then
-	return
+local _, ns = ...
+local lib
+if ns.LibEditMode then
+	lib = ns.LibEditMode
+else
+	local MINOR = 19
+	local prevMinor
+	lib, prevMinor = LibStub('LibEditMode')
+	if prevMinor > MINOR then
+		return
+	end
 end
 
 local function showTooltip(self)
@@ -33,13 +40,15 @@ end
 
 local function set(data)
 	data.set(lib:GetActiveLayoutName(), data.value, false)
+
+	data.widget:GetParent():GetParent():RefreshWidgets()
 end
 
 local dropdownMixin = {}
 function dropdownMixin:Setup(data)
 	self.setting = data
 	self.Label:SetText(data.name)
-	self:SetEnabled(not data.disabled)
+	self:Refresh()
 
 	if data.generator then
 		-- let the user have full control
@@ -52,13 +61,19 @@ function dropdownMixin:Setup(data)
 				rootDescription:SetScrollMode(data.height)
 			end
 
-			for _, value in next, data.values do
+			local values = data.values
+			if type(values) == 'function' then
+				values = values()
+			end
+
+			for _, value in next, values do
 				if data.multiple then
 					rootDescription:CreateCheckbox(value.text, get, set, {
 						get = data.get,
 						set = data.set,
 						value = value.value or value.text,
 						multiple = data.multiple,
+						widget = self,
 					})
 				else
 					rootDescription:CreateRadio(value.text, get, set, {
@@ -66,10 +81,26 @@ function dropdownMixin:Setup(data)
 						set = data.set,
 						value = value.value or value.text,
 						multiple = data.multiple,
+						widget = self,
 					})
 				end
 			end
 		end)
+	end
+end
+
+function dropdownMixin:Refresh()
+	local data = self.setting
+	if type(data.disabled) == 'function' then
+		self:SetEnabled(not data.disabled(lib:GetActiveLayoutName()))
+	else
+		self:SetEnabled(not data.disabled)
+	end
+
+	if type(data.hidden) == 'function' then
+		self:SetShown(not data.hidden(lib:GetActiveLayoutName()))
+	else
+		self:SetShown(not data.hidden)
 	end
 end
 

@@ -1,13 +1,13 @@
 -- Well it's the default blacklist :) (Will be updated when new trinkets comes out) [Forever] --
 local defaultBlacklist = {
---	spellID, -- nameOfTrinket [Location]
+	--	spellID, -- nameOfTrinket [Location]
 }
 
 local addonName, TT = ...
 
 -- Trinkets --
 
-TT.container = CreateFrame("Frame", "Trinkets", UIParent)
+TT.container = CreateFrame("Frame", "TrinketTrackerFrame", UIParent)
 TT.container:SetSize(60, 100)
 TT.container:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
 TT.container:SetClampedToScreen(true)
@@ -108,7 +108,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
 
 		-- LibEditMode --
 
-		local LEM = LibStub("LibEditMode")
+		local LEM = TT.LibEditMode
 
 		if LEM then
 			local function onPositionChanged(frame, layoutName, point, x, y)

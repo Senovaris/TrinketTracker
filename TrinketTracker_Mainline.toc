@@ -12,6 +12,7 @@
 
 # Libs
 libs\LibStub\LibStub.lua
+libs\LibEditMode\namespaced.lua
 libs\LibEditMode\embed.xml
 libs\LibCustomGlow\LibCustomGlow-1.0.lua
 
