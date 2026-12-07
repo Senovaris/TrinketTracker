@@ -13,7 +13,6 @@
 ### Removed
 - Removed the clickable trinkets function due to it blocking future updates with some ideas I have.
 - Removed some leftover unused code.
-
 ---
 
 ## [2.1.6] - 2026-12-03
@@ -24,21 +23,18 @@
 ### Changed
 - Changed how the LibEditMode is incorporated into the AddOn with namespaced.
 - Changed the name of the Trinket frame to TrinketTrackerFrame
-
 ---
 
 ## [2.1.5] - 2026-11-27
 
 ### Added
 - Support for 12.1.7
-
 ---
 
 ## [2.1.4] - 2026-11-24
 
 ### Changed
 - Changed directory layout to accomodate for Forever too since they run on the same APIs as retail
-
 ---
 
 ## [2.1.3] - 2026-10-19
@@ -59,7 +55,6 @@
 
 ### Fixed
 - Fixed an API change from patch 12.1.5 
-
 ---
 
 ## [2.1.0] - 2026-10-08
@@ -73,7 +68,6 @@
 ### Changed
 - Size of the frame in Edit mode have been made smaller.
 - Changed the strata of the options panel to be in front of other elements
-
 ---
 
 ## [2.0.9] - 2026-09-20
@@ -83,28 +77,24 @@
 
 ### Fixed
 - Made the Glow settings window bigger to match the sliders properly.
-
 ---
 
 ## [2.0.8] - 2026-08-29
 
 ### Fixed
 - Merged LibCustomGlow fix from PR.
-
 ---
 
 ## [2.0.7] - 2026-08-23
 
 ### Fixed
 - Fixed the colorswatch not working for the glow
-
 ---
 
 ## [2.0.6] - 2026-07-29
 
 ### Added
 - Tooltip on hover - Hides in combat but shows if you hover over it when entering combat.
-
 ---
 
 ## [2.0.5] - 2026-07-23
@@ -112,7 +102,6 @@
 ### Added
 - Support for patch 12.1.0
 - Added Ruby Whelp Shell to default blacklist
-
 ---
 
 ## [2.0.4] - 2026-07-08
@@ -120,7 +109,6 @@
 ### Changed
 - Rebuilt the Options panel properly
 - Moved glow panel and blacklist to new files
-
 ---
 
 ## [2.0.3] - 2026-06-13
@@ -131,21 +119,18 @@
 ### Changed
 - Options panel color
 - Edit Mode container size
-
 ---
 
 ## [2.0.2] - 2026-05-05
 
 ### Fixed
 - Glow size not following trinket size correctly
-
 ---
 
 ## [2.0.1] - 2026-05-02
 
 ### Fixed
 - Glow hide timer accidentally removed in 2.0.0
-
 ---
 
 ## [2.0.0] - 2026-05-02
@@ -156,14 +141,12 @@
 
 ### Changed
 - Reworked options panel to feel more standalone
-
 ---
 
 ## [1.9.1] - 2026-04-29
 
 ### Fixed
 - Gap feature edge cases missed during testing
-
 ---
 
 ## [1.9.0] - 2026-04-28
@@ -171,7 +154,6 @@
 ### Added
 - Slider to control gap between icons
 - Glow on cooldown expiry, lasting 3 seconds
-
 ---
 
 ## [1.8.1] - 2026-04-19
@@ -182,7 +164,6 @@
 
 ### Removed
 - SavedVariablesPerCharacter
-
 ---
 
 ## [1.8.0] - 2026-04-05
@@ -197,7 +178,6 @@
 
 ### Removed
 - Redundant code and structural debt
-
 ---
 
 ## [1.7.0] - 2026-04-04
@@ -210,14 +190,12 @@
 
 ### Removed
 - So'leah's Secret Technique removed from default blacklist
-
 ---
 
 ## [1.6.0] - 2026-04-03
 
 ### Fixed
 - Trinket size not persisting correctly after reload or relog
-
 ---
 
 ## [1.5.0] - 2026-03-15

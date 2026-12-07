@@ -14,7 +14,7 @@ Lightweight trinket tracker with cooldown display and flexible layout options.
 ## Commands
 | Command | Description |
 |---|---|
-| `/tt` `/trt` `/tto` `/trinkettracker` | Opens the options panel |
+| `/tt` `/trt` `/trinkettracker` | Opens the options panel |
 
 ## Installation
 - [CurseForge](https://www.curseforge.com/wow/addons/trinket-tracker)
