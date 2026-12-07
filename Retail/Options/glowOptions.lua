@@ -73,17 +73,6 @@ local function buildGlowPopup()
 	glowPopup:SetHeight(math.abs(y) + 20)
 end
 
-function TT.applyTestGlow()
-	if not glowActive then
-		return
-	end
-	for _, frame in ipairs({ TT.trinket1, TT.trinket2 }) do
-		if frame:IsShown() then
-			TT.startReadyGlow(frame)
-		end
-	end
-end
-
 local function stopTestGlow()
 	if not glowActive then
 		return

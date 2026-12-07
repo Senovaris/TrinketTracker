@@ -6,12 +6,6 @@ function TT.IsOnUseTrinket(slotID)
 		return false
 	end
 
-	for _, blacklistedID in ipairs(TTDB.blacklistedTrinkets) do
-		if itemID == blacklistedID then
-			return false
-		end
-	end
-
 	local spellName, spellID = C_Item.GetItemSpell(itemID)
 	if spellName then
 		return true
@@ -29,28 +23,22 @@ function TT.UpdateTrinket(frame, slotID)
 		if itemID then
 			for _, blacklistedID in ipairs(TTDB.blacklistedTrinkets) do
 				if itemID == blacklistedID then
-					if not InCombatLockdown() then
-						frame:Hide()
-						return
-					end
-				end
-			end
-		end
-
-		if TTDB.onlyShowOnUseTrinkets then
-			if not TT.IsOnUseTrinket(slotID) then
-				if not InCombatLockdown() then
 					frame:Hide()
 					return
 				end
 			end
 		end
 
-		if TTDB.onlyShowInCombat and not UnitAffectingCombat("player") then
-			if not InCombatLockdown() then
+		if TTDB.onlyShowOnUseTrinkets then
+			if not TT.IsOnUseTrinket(slotID) then
 				frame:Hide()
 				return
 			end
+		end
+
+		if TTDB.onlyShowInCombat and not UnitAffectingCombat("player") then
+			frame:Hide()
+			return
 		end
 
 		frame.icon:SetTexture(itemTexture)
@@ -76,13 +64,9 @@ function TT.UpdateTrinket(frame, slotID)
 			end
 			frame._ttWasReady = isReady
 		end
-		if not InCombatLockdown() then
-			frame:Show()
-		end
+		frame:Show()
 	else
-		if not InCombatLockdown() then
-			frame:Hide()
-		end
+		frame:Hide()
 	end
 end
 
@@ -120,6 +104,8 @@ function TT.UpdateTrinketLayout()
 	if InCombatLockdown() then
 		return
 	end
+	local gap = TTDB.gap
+	local size = TTDB.iconSize
 
 	local visible1 = TT.trinket1:IsShown()
 	local visible2 = TT.trinket2:IsShown()
@@ -133,33 +119,24 @@ function TT.UpdateTrinketLayout()
 	elseif visible1 and visible2 then
 		if TTDB.layout == "vertical" then
 			TT.trinket1:ClearAllPoints()
-			TT.trinket1:SetPoint("TOP", TT.container, "TOP", 0, -3)
+			TT.trinket1:SetPoint("TOP", TT.container, "TOP", 0, 0)
 			TT.trinket2:ClearAllPoints()
 			TT.trinket2:SetPoint("TOP", TT.trinket1, "BOTTOM", 0, -TTDB.gap)
 		else
 			TT.trinket2:ClearAllPoints()
-			TT.trinket2:SetPoint("LEFT", TT.container, "LEFT", 3, 0)
+			TT.trinket2:SetPoint("LEFT", TT.container, "LEFT", 0, 0)
 			TT.trinket1:ClearAllPoints()
 			TT.trinket1:SetPoint("LEFT", TT.trinket2, "RIGHT", TTDB.gap, 0)
 		end
 	end
-	TT.UpdateSizes()
-end
-
--- New function for clickable trinkets --
-
-function TT.UpdateClickToUse()
-	if InCombatLockdown() then
-		return
-	end
-
-	if TTDB.clickToUse then
-		TT.trinket1:SetAttribute("type", "macro")
-		TT.trinket1:SetAttribute("macrotext", "/use 13")
-		TT.trinket2:SetAttribute("type", "macro")
-		TT.trinket2:SetAttribute("macrotext", "/use 14")
+	if (visible1 and not visible2) or (visible2 and not visible1) then
+		TT.container:SetSize(size, size)
 	else
-		TT.trinket1:SetAttribute("type", nil)
-		TT.trinket2:SetAttribute("type", nil)
+		if TTDB.layout == "vertical" then
+			TT.container:SetSize(size, size * 2 + gap)
+		else
+			TT.container:SetSize(size * 2 + gap, size)
+		end
 	end
+	TT.UpdateSizes()
 end

@@ -1,3 +1,21 @@
+## [2.1.7] - 2026-12-XX
+
+### Fixed
+- Fixed some logic issues with the code that has been neglected.
+- Blacklisted, passive and out-of-combat trinkets are now properly hidden in all cases.
+- Default blacklisted trinkets no longer come back after you remove them. New default trinkets in future updates will still be added once.
+- The Edit Mode box now matches the size of the trinket icons, in both vertical and horizontal layout and at any icon size or padding.
+- When nothing is shown, the Edit Mode box keeps the size of both icons so you can still place it properly.
+
+### Changed
+- Trinket icons now sit with the edges of the frame (removed the small 3px offset).
+
+### Removed
+- Removed the clickable trinkets function due to it blocking future updates with some ideas I have.
+- Removed some leftover unused code.
+
+---
+
 ## [2.1.6] - 2026-12-03
 
 ### Fixed

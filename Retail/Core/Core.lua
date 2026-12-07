@@ -1,8 +1,10 @@
 -- Well it's the default blacklist :) (Will be updated when new trinkets comes out) [Midnight] --
 local defaultBlacklist = {
-	193718, -- Emerald Coach's [Dungeon]
-	248583, -- Drums of Renewed Bonds [Delve]
-	193757, -- Ruby Whelp Shell [Dungeon]
+	248583, -- Drums of Renewed Bonds [Midnight Delve]
+
+	-- Dungeons --
+	-- 193718, -- Emerald Coach's [Midnight Dungeon S1]
+	193757, -- Ruby Whelp Shell [Midnight Dungeon S2]
 }
 
 local addonName, TT = ...
@@ -14,11 +16,10 @@ TT.container:SetSize(60, 100)
 TT.container:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
 TT.container:SetClampedToScreen(true)
 
-TT.trinket1 = CreateFrame("Button", nil, TT.container, "SecureActionButtonTemplate")
+TT.trinket1 = CreateFrame("Frame", nil, TT.container)
 TT.trinket1:SetSize(44, 44)
 TT.trinket1:SetPoint("TOP", TT.container, "TOP", 0, 0)
 TT.trinket1:EnableMouse(true)
-TT.trinket1:RegisterForClicks("AnyUp", "AnyDown")
 TT.trinket1:SetScript("OnEnter", function(toolTip)
 	if TTDB.hideToolTip then
 		return
@@ -39,11 +40,10 @@ TT.trinket1.icon:SetAllPoints(TT.trinket1)
 TT.trinket1.cooldown = CreateFrame("Cooldown", nil, TT.trinket1, "CooldownFrameTemplate")
 TT.trinket1.cooldown:SetAllPoints()
 
-TT.trinket2 = CreateFrame("Button", nil, TT.container, "SecureActionButtonTemplate")
+TT.trinket2 = CreateFrame("Frame", nil, TT.container)
 TT.trinket2:SetSize(44, 44)
 TT.trinket2:SetPoint("TOP", TT.trinket1, "BOTTOM", 0, 0)
 TT.trinket2:EnableMouse(true)
-TT.trinket2:RegisterForClicks("AnyUp", "AnyDown")
 TT.trinket2:SetScript("OnEnter", function(toolTip)
 	if TTDB.hideToolTip then
 		return
@@ -79,6 +79,7 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
 		TTDB.layout = TTDB.layout or "vertical"
 		TTDB.onlyShowInCombat = TTDB.onlyShowInCombat or false
 		TTDB.blacklistedTrinkets = TTDB.blacklistedTrinkets or {}
+		TTDB.addedBlacklistedTrinkets = TTDB.addedBlacklistedTrinkets or {} -- default trinkets the blacklist have added once.
 		if TTDB.onlyShowOnUseTrinkets == nil then
 			TTDB.onlyShowOnUseTrinkets = true
 		end
@@ -90,21 +91,24 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
 			or { r = 0, g = 0.85, b = 1, frequency = 0.25, lines = 8, thickness = 2 }
 		TTDB.glowSettings.autocast = TTDB.glowSettings.autocast
 			or { r = 0, g = 0.85, b = 1, frequency = 0.125, particles = 4 }
-		TTDB.clickToUse = TTDB.clickToUse or false
 		TTDB.hideToolTip = TTDB.hideToolTip or false
+		TTDB.clickToUse = nil -- Remove after next update
 		self:UnregisterEvent("ADDON_LOADED")
 	elseif event == "PLAYER_LOGIN" then
 		-- Merge Loop --
 		for _, defaultID in ipairs(defaultBlacklist) do
-			local found = false
-			for _, userID in ipairs(TTDB.blacklistedTrinkets) do
-				if userID == defaultID then
-					found = true
-					break
+			if not TTDB.addedBlacklistedTrinkets[defaultID] then
+				local found = false
+				for _, userID in ipairs(TTDB.blacklistedTrinkets) do
+					if userID == defaultID then
+						found = true
+						break
+					end
 				end
-			end
-			if not found then
-				table.insert(TTDB.blacklistedTrinkets, defaultID)
+				if not found then
+					table.insert(TTDB.blacklistedTrinkets, defaultID)
+					TTDB.addedBlacklistedTrinkets[defaultID] = true
+				end
 			end
 		end
 
@@ -159,7 +163,6 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
 	elseif event == "PLAYER_ENTERING_WORLD" then
 		TT.UpdateTrinketLayout()
 		TT.UpdateSizes()
-		TT.UpdateClickToUse()
 
 		if TT.MSQ_Group then
 			TT.MSQ_Group:ReSkin()

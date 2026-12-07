@@ -18,7 +18,7 @@ for _, name in ipairs(tinyTooltipAddons) do
 		ttConflict = true
 		C_Timer.After(2, function()
 			print(
-				"|cff9B77F7[Trinket Tracker]|r TinyTooltip detected, skipping /tt registration, use /trt, /tto or /trinkettracker instead"
+				"|cff9B77F7[Trinket Tracker]|r TinyTooltip detected, skipping /tt registration, use /trt or /trinkettracker instead"
 			)
 		end)
 		break
@@ -151,15 +151,6 @@ local sizeSlider, gapSlider = L1:Row({
 	},
 })
 
-L1:Separator()
-
-local clickToUse = L1:Check("Enable Clickable Trinkets |cffff0023[Experimental]|r", function()
-	return TTDB.clickToUse
-end, function(val)
-	TTDB.clickToUse = val
-	TT.UpdateClickToUse(val)
-end)
-
 -- Tab 2
 
 TT.InitBlacklistOptions(panel, tabs[2].content)
@@ -173,7 +164,6 @@ panel:SetScript("OnShow", function()
 	inCombatCheck.SetChecked(TTDB.onlyShowInCombat)
 	layoutDropdown.SetSelected(TTDB.layout)
 	glowDropdown.SetSelected(TTDB.glowType)
-	clickToUse.SetChecked(TTDB.clickToUse)
 	hideToolTip.SetChecked(TTDB.hideToolTip)
 	UpdateTabs()
 	TT.UpdateBlacklistDisplay()
