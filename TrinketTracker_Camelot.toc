@@ -4,7 +4,7 @@
 ## Author: Aurs
 ## Category: Aurs UI
 ## Version: @project-version@
-## IconTexture: Interface\AddOns\TrinketTracker\Media\icon.png
+## IconTexture: Interface\AddOns\TrinketTracker\Media\icon_forever.tga
 ## SavedVariables: TTDB
 
 ## X-Curse-Project-ID: 1443475
