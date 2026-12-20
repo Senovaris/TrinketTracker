@@ -10,15 +10,15 @@ local function buildGlowPopup()
 		settings:SetParent(nil)
 	end
 	popupSliders = {}
-	local type = TTDB.glowType
-	local settings = TTDB.glowSettings[type]
-	if not settings or type == "none" then
+	local glowType = TTDB.glowType
+	local settings = TTDB.glowSettings[glowType]
+	if not settings or glowType == "none" then
 		if glowPopup then
 			glowPopup:Hide()
 		end
 		return
 	end
-	popupTitle:SetText(type:sub(1, 1):upper() .. type:sub(2) .. " Glow Settings")
+	popupTitle:SetText(glowType:sub(1, 1):upper() .. glowType:sub(2) .. " Glow Settings")
 	local y = -30
 	local function AddSlider(label, key, min, max, isFloat)
 		local popupSlider = AursUI.CreateSlider(glowPopup, label, 15, y, min, max, function()
@@ -60,13 +60,13 @@ local function buildGlowPopup()
 	table.insert(popupSliders, colorSwatch)
 	table.insert(popupSliders, colorLabel)
 	y = y - 55
-	if type == "button" then
+	if glowType == "button" then
 		AddSlider("Frequency", "frequency", 1, 100, true)
-	elseif type == "pixel" then
+	elseif glowType == "pixel" then
 		AddSlider("Lines", "lines", 1, 16, false)
 		AddSlider("Thickness", "thickness", 1, 12, false)
 		AddSlider("Frequency", "frequency", 1, 100, true)
-	elseif type == "autocast" then
+	elseif glowType == "autocast" then
 		AddSlider("Particles", "particles", 1, 40, false)
 		AddSlider("Frequency", "frequency", 1, 100, true)
 	end
@@ -123,11 +123,9 @@ function TT.InitGlowOptions(panel, layoutEngine, glowDropDown)
 				for _, frame in ipairs({ TT.trinket1, TT.trinket2 }) do
 					if frame:IsShown() then
 						if glowActive then
-							TT.showReadyGlow(frame)
-							frame._ttReadyGlow = true
+							TT.startReadyGlow(frame)
 						else
-							TT.hideReadyGlow(frame)
-							frame._ttReadyGlow = false
+							TT.stopReadyGlow(frame)
 						end
 					end
 				end

@@ -107,8 +107,8 @@ eventFrame:SetScript("OnEvent", function(self, event, arg1, ...)
 				end
 				if not found then
 					table.insert(TTDB.blacklistedTrinkets, defaultID)
-					TTDB.addedBlacklistedTrinkets[defaultID] = true
 				end
+				TTDB.addedBlacklistedTrinkets[defaultID] = true
 			end
 		end
 

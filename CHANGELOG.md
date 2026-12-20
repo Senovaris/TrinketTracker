@@ -1,7 +1,7 @@
 # TrinketTracker changelog
 
 ## 2.1.7 - unreleased
-> Bug-fix release. Hidden trinkets stay hidden, removed defaults stay removed, and the Edit Mode box finally fits.
+> Bug-fix release. Hidden trinkets stay hidden, removed defaults stay removed, and the Edit Mode box fits the trinket size.
 
 ### Retail & Forever
 - **[Heads up]** Clickable trinkets are gone. The old setting is cleared from your saved settings automatically.
@@ -9,8 +9,11 @@
 - **[Fixed]** Blacklisted, passive and out-of-combat trinkets not always being hidden
 - **[Fixed]** Default blacklisted trinkets coming back after being removed (new defaults in future updates are still added once)
 - **[Fixed]** Edit Mode box not matching the trinket icons, in both layouts and at any icon size or padding
+- **[Fixed]** Fixed a bug with the glow after a cooldown should hide it and it didn't
+- **[Fixed]** Fixed a bug in which the IF a person have the test glow up and a trinket comes of Cooldown it cancels out the testglow.
 - **[Changed]** Edit Mode box keeps the size of both icons when nothing is shown, so it can still be placed
 - **[Changed]** Trinket icons sit within the edges of the frame
+- **[Changed]** Addon Icon
 - **[Removed]** Clickable trinkets, as they blocked some future ideas
 - **[Removed]** Leftover unused code
 

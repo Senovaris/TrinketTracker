@@ -34,7 +34,7 @@ local tabs, UpdateTabs = AursUI.CreateTabs(panel, { "Display", "Blacklist" })
 
 local L1 = AursUI.NewLayout(tabs[1].content, 38, -10)
 
-onUseCheck, inCombatCheck = L1:Row({
+local onUseCheck, inCombatCheck = L1:Row({
 	{
 		type = "check",
 		label = "Only show on-use trinkets",
@@ -69,7 +69,7 @@ L1:Space(12)
 L1:Separator()
 L1:Space(22)
 
-layoutDropdown, glowDropdown = L1:Row({
+local layoutDropdown, glowDropdown = L1:Row({
 	{
 		type = "dropdown",
 		options = {
