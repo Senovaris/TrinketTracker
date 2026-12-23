@@ -18,7 +18,7 @@ for _, name in ipairs(tinyTooltipAddons) do
 		ttConflict = true
 		C_Timer.After(2, function()
 			print(
-				"|cff9B77F7[Trinket Tracker]|r TinyTooltip detected, skipping /tt registration, use /trt, /tto or /trinkettracker instead"
+				"|cff9B77F7[Trinket Tracker]|r TinyTooltip detected, skipping /tt registration, use /trt or /trinkettracker instead"
 			)
 		end)
 		break
@@ -26,15 +26,15 @@ for _, name in ipairs(tinyTooltipAddons) do
 end
 -- Might move the above to Core.lua but this works --
 
-AursUI.SetTheme(1, 0.4, 0)
+AursUI.setTheme(1, 0.4, 0)
 
-local panel = AursUI.CreatePanel(430, 500, "Trinket Tracker Options")
+local panel = AursUI.createPanel(430, 500, "Trinket Tracker Options")
 
-local tabs, UpdateTabs = AursUI.CreateTabs(panel, { "Display", "Blacklist" })
+local tabs, UpdateTabs = AursUI.createTabs(panel, { "Display", "Blacklist" })
 
-local L1 = AursUI.NewLayout(tabs[1].content, 38, -10)
+local L1 = AursUI.newLayout(tabs[1].content, 38, -10)
 
-onUseCheck, inCombatCheck = L1:Row({
+local onUseCheck, inCombatCheck = L1:row({
 	{
 		type = "check",
 		label = "Only show on-use trinkets",
@@ -59,17 +59,17 @@ onUseCheck, inCombatCheck = L1:Row({
 	},
 })
 
-local hideToolTip = L1:Check("Hide Tooltips", function()
+local hideToolTip = L1:check("Hide Tooltips", function()
 	return TTDB.hideToolTip
 end, function(val)
 	TTDB.hideToolTip = val
 end)
 
-L1:Space(12)
-L1:Separator()
-L1:Space(22)
+L1:space(12)
+L1:separator()
+L1:space(22)
 
-layoutDropdown, glowDropdown = L1:Row({
+local layoutDropdown, glowDropdown = L1:row({
 	{
 		type = "dropdown",
 		options = {
@@ -97,18 +97,19 @@ layoutDropdown, glowDropdown = L1:Row({
 		end,
 		setValue = function(val)
 			for _, frame in ipairs({ TT.trinket1, TT.trinket2 }) do
-				TT.HideReadyGlow(frame)
+				TT.hideReadyGlow(frame)
 			end
 			TTDB.glowType = val
+			TT.onGlowChanged()
 		end,
 	},
 })
 TT.InitGlowOptions(panel, L1, glowDropdown)
 
-L1:Separator()
-L1:Space(22)
+L1:separator()
+L1:space(22)
 
-local sizeSlider, gapSlider = L1:Row({
+local sizeSlider, gapSlider = L1:row({
 	{
 		type = "slider",
 		label = "Icon Size",
@@ -150,15 +151,6 @@ local sizeSlider, gapSlider = L1:Row({
 	},
 })
 
-L1:Separator()
-
-local clickToUse = L1:Check("Enable Clickable Trinkets |cffff0023[Experimental]|r", function()
-	return TTDB.clickToUse
-end, function(val)
-	TTDB.clickToUse = val
-	TT.UpdateClickToUse(val)
-end)
-
 -- Tab 2
 
 TT.InitBlacklistOptions(panel, tabs[2].content)
@@ -166,14 +158,13 @@ TT.InitBlacklistOptions(panel, tabs[2].content)
 --
 
 panel:SetScript("OnShow", function()
-	sizeSlider.SetValue(TTDB.iconSize)
-	gapSlider.SetValue(TTDB.gap)
-	onUseCheck.SetChecked(TTDB.onlyShowOnUseTrinkets)
-	inCombatCheck.SetChecked(TTDB.onlyShowInCombat)
-	layoutDropdown.SetSelected(TTDB.layout)
-	glowDropdown.SetSelected(TTDB.glowType)
-	clickToUse.SetChecked(TTDB.clickToUse)
-	hideToolTip.SetChecked(TTDB.hideToolTip)
+	sizeSlider.setValue(TTDB.iconSize)
+	gapSlider.setValue(TTDB.gap)
+	onUseCheck.setChecked(TTDB.onlyShowOnUseTrinkets)
+	inCombatCheck.setChecked(TTDB.onlyShowInCombat)
+	layoutDropdown.setSelected(TTDB.layout)
+	glowDropdown.setSelected(TTDB.glowType)
+	hideToolTip.setChecked(TTDB.hideToolTip)
 	UpdateTabs()
 	TT.UpdateBlacklistDisplay()
 end)
@@ -185,5 +176,5 @@ if not ttConflict then
 	SLASH_TT3 = "/tt"
 end
 SlashCmdList["TT"] = function()
-	panel.Toggle()
+	panel.toggle()
 end

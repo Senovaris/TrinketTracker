@@ -3,10 +3,10 @@ local addonName, TT = ...
 function TT.UpdateBlacklistDisplay() end
 
 function TT.InitBlacklistOptions(panel, tabContent)
-	local L2 = AursUI.NewLayout(tabContent, 16, -10)
-	L2:Space(10)
+	local L3 = AursUI.newLayout(tabContent, 16, -10)
+	L3:space(10)
 
-	local layoutButton = L2:Row({
+	local layoutButton = L3:row({
 		{
 			type = "button",
 			label = "Add",
@@ -32,6 +32,12 @@ function TT.InitBlacklistOptions(panel, tabContent)
 						return
 					end
 				end
+				local invTrinket = select(4, C_Item.GetItemInfoInstant(itemID))
+				if invTrinket ~= "INVTYPE_TRINKET" then
+					print("|cff00d9ff[Trinket Tracker]|r Enter a valid item ID or name for a trinket!")
+					return
+				end
+
 				for _, id in ipairs(TTDB.blacklistedTrinkets) do
 					if id == itemID then
 						local itemName = C_Item.GetItemNameByID(itemID) or "Unknown"
@@ -135,7 +141,7 @@ function TT.InitBlacklistOptions(panel, tabContent)
 				text:SetText(itemName .. " |cff888888(ID: " .. itemID .. ")|r")
 				text:SetTextColor(1, 1, 1, 1)
 
-				local removeBtn = AursUI.CreateButton(entry, "Remove", 0, 0, function()
+				local removeBtn = AursUI.createButton(entry, "Remove", 0, 0, function()
 					table.remove(TTDB.blacklistedTrinkets, i)
 					TT.UpdateTrinkets()
 					TT.UpdateBlacklistDisplay()

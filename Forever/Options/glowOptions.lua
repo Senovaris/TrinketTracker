@@ -10,18 +10,18 @@ local function buildGlowPopup()
 		settings:SetParent(nil)
 	end
 	popupSliders = {}
-	local type = TTDB.glowType
-	local settings = TTDB.glowSettings[type]
-	if not settings or type == "none" then
+	local glowType = TTDB.glowType
+	local settings = TTDB.glowSettings[glowType]
+	if not settings or glowType == "none" then
 		if glowPopup then
 			glowPopup:Hide()
 		end
 		return
 	end
-	popupTitle:SetText(type:sub(1, 1):upper() .. type:sub(2) .. " Glow Settings")
+	popupTitle:SetText(glowType:sub(1, 1):upper() .. glowType:sub(2) .. " Glow Settings")
 	local y = -30
 	local function AddSlider(label, key, min, max, isFloat)
-		local popupSlider = AursUI.CreateSlider(glowPopup, label, 15, y, min, max, function()
+		local popupSlider = AursUI.createSlider(glowPopup, label, 15, y, min, max, function()
 			return isFloat and math.floor(settings[key] * 100) or settings[key]
 		end, function(val)
 			settings[key] = isFloat and val / 100 or val
@@ -39,7 +39,7 @@ local function buildGlowPopup()
 		y = y - 60
 	end
 
-	local colorSwatch = AursUI.CreateColorSwatch(glowPopup, 15, y, function()
+	local colorSwatch = AursUI.createColorSwatch(glowPopup, 15, y, function()
 		return settings.r, settings.g, settings.b
 	end, function(r, g, b)
 		settings.r, settings.g, settings.b = r, g, b
@@ -60,28 +60,17 @@ local function buildGlowPopup()
 	table.insert(popupSliders, colorSwatch)
 	table.insert(popupSliders, colorLabel)
 	y = y - 55
-	if type == "button" then
+	if glowType == "button" then
 		AddSlider("Frequency", "frequency", 1, 100, true)
-	elseif type == "pixel" then
+	elseif glowType == "pixel" then
 		AddSlider("Lines", "lines", 1, 16, false)
 		AddSlider("Thickness", "thickness", 1, 12, false)
 		AddSlider("Frequency", "frequency", 1, 100, true)
-	elseif type == "autocast" then
+	elseif glowType == "autocast" then
 		AddSlider("Particles", "particles", 1, 40, false)
 		AddSlider("Frequency", "frequency", 1, 100, true)
 	end
 	glowPopup:SetHeight(math.abs(y) + 20)
-end
-
-function TT.applyTestGlow()
-	if not glowActive then
-		return
-	end
-	for _, frame in ipairs({ TT.trinket1, TT.trinket2 }) do
-		if frame:IsShown() then
-			TT.startReadyGlow(frame)
-		end
-	end
 end
 
 local function stopTestGlow()
@@ -112,10 +101,10 @@ function TT.InitGlowOptions(panel, layoutEngine, glowDropDown)
 	glowPopup:SetBackdrop({
 		bgFile = "Interface\\Buttons\\WHITE8x8",
 		edgeFile = "Interface\\Buttons\\WHITE8x8",
-		edgeSize = 2,
+		edgeSize = 1,
 	})
-	glowPopup:SetBackdropColor(0.05, 0.05, 0.05, 0.95)
-	glowPopup:SetBackdropBorderColor(1, 0.4, 0, 0.6)
+	glowPopup:SetBackdropColor(0, 0, 0, 0.97)
+	glowPopup:SetBackdropBorderColor(0.16, 0.16, 0.19, 1)
 	glowPopup:SetFrameLevel(panel:GetFrameLevel() + 20)
 	glowPopup:Hide()
 	popupTitle = glowPopup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -124,7 +113,7 @@ function TT.InitGlowOptions(panel, layoutEngine, glowDropDown)
 	glowPopup:SetScript("OnShow", function()
 		buildGlowPopup()
 	end)
-	local testGlowButtonRow = layoutEngine:Row({
+	local testGlowButtonRow = layoutEngine:row({
 		{
 			type = "button",
 			label = "Test Glow",
@@ -134,11 +123,9 @@ function TT.InitGlowOptions(panel, layoutEngine, glowDropDown)
 				for _, frame in ipairs({ TT.trinket1, TT.trinket2 }) do
 					if frame:IsShown() then
 						if glowActive then
-							TT.showReadyGlow(frame)
-							frame._ttReadyGlow = true
+							TT.startReadyGlow(frame)
 						else
-							TT.hideReadyGlow(frame)
-							frame._ttReadyGlow = false
+							TT.stopReadyGlow(frame)
 						end
 					end
 				end

@@ -7,6 +7,8 @@
 ## IconTexture: Interface\AddOns\TrinketTracker\Media\icon_forever.tga
 ## SavedVariables: TTDB
 
+## OptionalDeps: TinyTooltip, TinyTooltip-Remake, TinyTooltip_Colors, TinyTooltip_Filters, TinyTooltip_Options, TinyTooltip_Sorting
+
 ## X-Curse-Project-ID: 1443475
 ## X-Wago-ID: RNLkdDGo
 

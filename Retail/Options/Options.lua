@@ -26,15 +26,15 @@ for _, name in ipairs(tinyTooltipAddons) do
 end
 -- Might move the above to Core.lua but this works --
 
-AursUI.SetTheme(1, 0.4, 0)
+AursUI.setTheme(1, 0.4, 0)
 
-local panel = AursUI.CreatePanel(430, 500, "Trinket Tracker Options")
+local panel = AursUI.createPanel(430, 500, "Trinket Tracker Options")
 
-local tabs, UpdateTabs = AursUI.CreateTabs(panel, { "Display", "Blacklist" })
+local tabs, UpdateTabs = AursUI.createTabs(panel, { "Display", "Blacklist" })
 
-local L1 = AursUI.NewLayout(tabs[1].content, 38, -10)
+local L1 = AursUI.newLayout(tabs[1].content, 38, -10)
 
-local onUseCheck, inCombatCheck = L1:Row({
+local onUseCheck, inCombatCheck = L1:row({
 	{
 		type = "check",
 		label = "Only show on-use trinkets",
@@ -59,17 +59,17 @@ local onUseCheck, inCombatCheck = L1:Row({
 	},
 })
 
-local hideToolTip = L1:Check("Hide Tooltips", function()
+local hideToolTip = L1:check("Hide Tooltips", function()
 	return TTDB.hideToolTip
 end, function(val)
 	TTDB.hideToolTip = val
 end)
 
-L1:Space(12)
-L1:Separator()
-L1:Space(22)
+L1:space(12)
+L1:separator()
+L1:space(22)
 
-local layoutDropdown, glowDropdown = L1:Row({
+local layoutDropdown, glowDropdown = L1:row({
 	{
 		type = "dropdown",
 		options = {
@@ -106,10 +106,10 @@ local layoutDropdown, glowDropdown = L1:Row({
 })
 TT.InitGlowOptions(panel, L1, glowDropdown)
 
-L1:Separator()
-L1:Space(22)
+L1:separator()
+L1:space(22)
 
-local sizeSlider, gapSlider = L1:Row({
+local sizeSlider, gapSlider = L1:row({
 	{
 		type = "slider",
 		label = "Icon Size",
@@ -158,13 +158,13 @@ TT.InitBlacklistOptions(panel, tabs[2].content)
 --
 
 panel:SetScript("OnShow", function()
-	sizeSlider.SetValue(TTDB.iconSize)
-	gapSlider.SetValue(TTDB.gap)
-	onUseCheck.SetChecked(TTDB.onlyShowOnUseTrinkets)
-	inCombatCheck.SetChecked(TTDB.onlyShowInCombat)
-	layoutDropdown.SetSelected(TTDB.layout)
-	glowDropdown.SetSelected(TTDB.glowType)
-	hideToolTip.SetChecked(TTDB.hideToolTip)
+	sizeSlider.setValue(TTDB.iconSize)
+	gapSlider.setValue(TTDB.gap)
+	onUseCheck.setChecked(TTDB.onlyShowOnUseTrinkets)
+	inCombatCheck.setChecked(TTDB.onlyShowInCombat)
+	layoutDropdown.setSelected(TTDB.layout)
+	glowDropdown.setSelected(TTDB.glowType)
+	hideToolTip.setChecked(TTDB.hideToolTip)
 	UpdateTabs()
 	TT.UpdateBlacklistDisplay()
 end)
@@ -176,5 +176,5 @@ if not ttConflict then
 	SLASH_TT3 = "/tt"
 end
 SlashCmdList["TT"] = function()
-	panel.Toggle()
+	panel.toggle()
 end

@@ -1,0 +1,665 @@
+AursUI = AursUI or {}
+
+local TR, TG, TB = 0, 0.85, 1
+-- Outline style: black, square corners, 1px lines. The accent comes from SetTheme.
+local PANEL_BG = { 0, 0, 0, 0.97 }
+local WIDGET_BG = { 0.04, 0.04, 0.05, 1 }
+local TRACK_BG = { 0.16, 0.16, 0.19, 1 }
+local BORDER = { 0.16, 0.16, 0.19, 1 }
+local MUTED = { 0.56, 0.55, 0.58, 1 }
+
+function AursUI.setTheme(r, g, b)
+	TR, TG, TB = r, g, b
+end
+
+local function themeEscape()
+	return string.format("|cff%02x%02x%02x", TR * 255, TG * 255, TB * 255)
+end
+
+local function makeBackdrop(edgeSize)
+	return {
+		bgFile = "Interface\\AddOns\\TrinketTracker\\Media\\aursTexture.tga",
+		edgeFile = "Interface\\AddOns\\TrinketTracker\\Media\\aursTexture.tga",
+		edgeSize = edgeSize or 1,
+	}
+end
+
+function AursUI.createPanel(width, height, title, subtitle)
+	local panel = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
+	panel:SetSize(width or 430, height or 500)
+	panel:SetPoint("CENTER")
+	panel:SetMovable(true)
+	panel:EnableMouse(true)
+	panel:SetClampedToScreen(true)
+	panel:SetBackdrop(makeBackdrop(1))
+	panel:SetBackdropColor(unpack(PANEL_BG))
+	panel:SetFrameStrata("DIALOG")
+	panel:SetBackdropBorderColor(unpack(BORDER))
+	panel:SetScript("OnMouseDown", function(self, btn)
+		if btn == "LeftButton" then
+			self:StartMoving()
+		end
+	end)
+	panel:SetScript("OnMouseUp", function(self)
+		self:StopMovingOrSizing()
+	end)
+	panel:Hide()
+
+	if title then
+		local t = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+		t:SetPoint("TOPLEFT", 16, -14)
+		t:SetText(themeEscape() .. title:upper() .. "|r")
+	end
+
+	if subtitle then
+		local s = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		s:SetPoint("TOPLEFT", 16, -32)
+		s:SetText("|cffFFFFFF" .. subtitle .. "|r")
+	end
+
+	local closeBtn = CreateFrame("Button", nil, panel, "BackdropTemplate")
+	closeBtn:SetSize(24, 24)
+	closeBtn:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -8, -8)
+	local closeText = closeBtn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	closeText:SetPoint("CENTER")
+	closeText:SetText("X")
+	closeText:SetTextColor(unpack(MUTED))
+	closeBtn:SetScript("OnEnter", function()
+		closeText:SetTextColor(TR, TG, TB, 1)
+	end)
+	closeBtn:SetScript("OnLeave", function()
+		closeText:SetTextColor(unpack(MUTED))
+	end)
+	closeBtn:SetScript("OnClick", function()
+		panel:Hide()
+	end)
+
+	panel.close = function()
+		panel:Hide()
+	end
+	panel.open = function()
+		panel:Show()
+	end
+	panel.toggle = function()
+		panel:SetShown(not panel:IsShown())
+	end
+
+	return panel
+end
+
+function AursUI.createTabs(parent, tabNames, contentTop)
+	contentTop = contentTop or -85
+	local tabs = {}
+	local activeTab = 1
+	local count = #tabNames
+	local gap = 5
+	-- Share the panel's width between the tabs, never wider than 145
+	local tabWidth = math.min(145, math.floor((parent:GetWidth() - 20 - (count - 1) * gap) / count))
+	local totalWidth = count * tabWidth + (count - 1) * gap
+	local startX = -(totalWidth / 2)
+
+	local function updateTabs()
+		for i, tab in ipairs(tabs) do
+			if i == activeTab then
+				tab.button._label:SetTextColor(TR, TG, TB, 1)
+				tab.button:SetBackdropBorderColor(TR, TG, TB, 1)
+				tab.content:Show()
+			else
+				tab.button._label:SetTextColor(unpack(MUTED))
+				tab.button:SetBackdropBorderColor(0, 0, 0, 0) -- invisible
+				tab.content:Hide()
+			end
+		end
+	end
+
+	for i, name in ipairs(tabNames) do
+		local tab = CreateFrame("Button", nil, parent, "BackdropTemplate")
+		tab:SetSize(tabWidth, 28)
+		local xOffset = startX + (i - 1) * (tabWidth + gap)
+		tab:SetPoint("TOPLEFT", parent, "TOP", xOffset, -50)
+		tab:SetBackdrop(makeBackdrop(1))
+		tab:SetBackdropColor(0, 0, 0, 0)
+
+		local label = tab:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		label:SetPoint("CENTER")
+		label:SetText(name)
+		label:SetTextColor(0.6, 0.6, 0.6, 1)
+		tab._label = label
+
+		tab:SetScript("OnClick", function()
+			activeTab = i
+			updateTabs()
+		end)
+
+		local content = CreateFrame("Frame", nil, parent)
+		content:SetPoint("TOPLEFT", 10, contentTop)
+		content:SetPoint("BOTTOMRIGHT", -10, 10)
+		content:Hide()
+
+		tabs[i] = { button = tab, content = content }
+	end
+
+	local divider = parent:CreateTexture(nil, "ARTWORK")
+	divider:SetHeight(1)
+	divider:SetPoint("TOPLEFT", 1, -82)
+	divider:SetPoint("TOPRIGHT", -1, -82)
+	divider:SetColorTexture(unpack(BORDER))
+
+	updateTabs()
+	return tabs, updateTabs
+end
+
+function AursUI.createSlider(parent, label, xOffset, yOffset, min, max, getValue, setValue, width)
+	width = width or 300
+	local trackWidth = width - 16
+
+	local container = CreateFrame("Frame", nil, parent)
+	container:SetSize(width, 40)
+	container:SetPoint("TOPLEFT", xOffset, yOffset)
+
+	local track = container:CreateTexture(nil, "BACKGROUND")
+	track:SetHeight(2)
+	track:SetPoint("LEFT", 8, 8)
+	track:SetPoint("RIGHT", -8, 8)
+	track:SetColorTexture(unpack(TRACK_BG))
+
+	local fill = container:CreateTexture(nil, "BORDER")
+	fill:SetHeight(2)
+	fill:SetPoint("LEFT", track, "LEFT", 0, 0)
+	fill:SetColorTexture(TR, TG, TB, 1)
+
+	local thumb = CreateFrame("Button", nil, container, "BackdropTemplate")
+	thumb:SetSize(8, 16)
+	thumb:SetBackdrop(makeBackdrop(1))
+	thumb:SetBackdropColor(TR, TG, TB, 1)
+	thumb:SetBackdropBorderColor(TR, TG, TB, 1)
+
+	local labelText = container:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	labelText:SetPoint("BOTTOMLEFT", container, "TOPLEFT", 0, 2)
+	labelText:SetTextColor(0.9, 0.9, 0.9, 1)
+
+	local currentValue = min
+
+	local function updateVisuals(val)
+		local pct = (val - min) / (max - min)
+		thumb:ClearAllPoints()
+		thumb:SetPoint("CENTER", container, "LEFT", 8 + pct * trackWidth, 8)
+		fill:SetWidth(math.max(0, pct * trackWidth))
+		labelText:SetText(label .. ": " .. themeEscape() .. val .. "|r")
+	end
+
+	local function changeValue(val)
+		val = math.max(min, math.min(max, math.floor(val)))
+		if val == currentValue then
+			return
+		end
+		currentValue = val
+		updateVisuals(val)
+		setValue(val)
+	end
+
+	container.setValue = function(val)
+		currentValue = math.max(min, math.min(max, math.floor(val)))
+		updateVisuals(currentValue)
+	end
+
+	local dragging = false
+	local function handleDrag()
+		if not dragging then
+			return
+		end
+		local cursorX = GetCursorPosition() / UIParent:GetEffectiveScale()
+		local left = container:GetLeft() + 8
+		local pct = math.max(0, math.min(1, (cursorX - left) / trackWidth))
+		changeValue(min + pct * (max - min))
+	end
+
+	thumb:SetScript("OnMouseDown", function()
+		dragging = true
+	end)
+	thumb:SetScript("OnMouseUp", function()
+		dragging = false
+	end)
+	track:EnableMouse(true)
+	track:SetScript("OnMouseDown", function()
+		dragging = true
+		handleDrag()
+	end)
+	track:SetScript("OnMouseUp", function()
+		dragging = false
+	end)
+	container:SetScript("OnUpdate", handleDrag)
+
+	local ok, val = pcall(getValue)
+	container.setValue(ok and val or min)
+
+	return container
+end
+
+function AursUI.createCheckbox(parent, label, xOffset, yOffset, getValue, setValue)
+	local container = CreateFrame("Button", nil, parent, "BackdropTemplate")
+	container:SetSize(28, 16)
+	container:SetPoint("TOPLEFT", xOffset, yOffset)
+	container:SetBackdrop(makeBackdrop(1))
+
+	local knob = container:CreateTexture(nil, "OVERLAY")
+	knob:SetSize(12, 12)
+
+	local text = container:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	text:SetPoint("LEFT", container, "RIGHT", 6, 0)
+	text:SetText(label)
+	text:SetTextColor(0.91, 0.9, 0.89, 1)
+	container._text = text
+
+	local checked = false
+	container.setChecked = function(val)
+		checked = val
+		-- A region keeps every anchor you give it, so clear the old side first
+		knob:ClearAllPoints()
+		if val then
+			knob:SetPoint("RIGHT", -2, 0)
+			knob:SetColorTexture(0, 0, 0, 1)
+			container:SetBackdropColor(TR, TG, TB, 1)
+			container:SetBackdropBorderColor(TR, TG, TB, 1)
+		else
+			knob:SetPoint("LEFT", 2, 0)
+			knob:SetColorTexture(unpack(MUTED))
+			container:SetBackdropColor(unpack(TRACK_BG))
+			container:SetBackdropBorderColor(unpack(BORDER))
+		end
+	end
+	container.setChecked(false) -- draw the "off" look before any saved value arrives
+	container.getChecked = function()
+		return checked
+	end
+	container:SetScript("OnClick", function()
+		container.setChecked(not checked)
+		setValue(checked)
+	end)
+
+	local ok, val = pcall(getValue)
+	if ok then
+		container.setChecked(val)
+	end
+
+	return container
+end
+
+function AursUI.createDropdown(parent, xOffset, yOffset, options, getValue, setValue, width)
+	width = width or 160
+
+	local anchor = CreateFrame("Button", nil, parent, "BackdropTemplate")
+	anchor:SetSize(width, 24)
+	anchor:SetPoint("TOPLEFT", xOffset, yOffset)
+	anchor:SetBackdrop(makeBackdrop(1))
+	anchor:SetBackdropColor(unpack(WIDGET_BG))
+	anchor:SetBackdropBorderColor(unpack(BORDER))
+
+	local label = anchor:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	label:SetPoint("LEFT", 8, 0)
+	label:SetText("Select...")
+	label:SetTextColor(0.9, 0.9, 0.9, 1)
+
+	local arrow = anchor:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	arrow:SetPoint("RIGHT", -8, 0)
+	arrow:SetText("v")
+	arrow:SetTextColor(TR, TG, TB, 0.8)
+
+	local list = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+	list:SetSize(width, #options * 24)
+	list:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
+	list:SetBackdrop(makeBackdrop(1))
+	list:SetBackdropColor(unpack(WIDGET_BG))
+	list:SetBackdropBorderColor(unpack(BORDER))
+	list:SetFrameLevel(parent:GetFrameLevel() + 10)
+	list:Hide()
+
+	for i, opt in ipairs(options) do
+		local btn = CreateFrame("Button", nil, list)
+		btn:SetSize(width, 24)
+		btn:SetPoint("TOPLEFT", 0, -(i - 1) * 24)
+		local btnLabel = btn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		btnLabel:SetPoint("LEFT", 8, 0)
+		btnLabel:SetText(opt.name)
+		btnLabel:SetTextColor(0.9, 0.9, 0.9, 1)
+		btn:SetScript("OnEnter", function()
+			btnLabel:SetTextColor(TR, TG, TB, 1)
+		end)
+		btn:SetScript("OnLeave", function()
+			btnLabel:SetTextColor(0.9, 0.9, 0.9, 1)
+		end)
+		btn:SetScript("OnClick", function()
+			setValue(opt.value)
+			label:SetText(opt.name)
+			list:Hide()
+		end)
+	end
+
+	anchor:SetScript("OnClick", function()
+		list:SetShown(not list:IsShown())
+	end)
+
+	anchor.setSelected = function(value)
+		for _, opt in ipairs(options) do
+			if opt.value == value then
+				label:SetText(opt.name)
+				break
+			end
+		end
+	end
+
+	local ok, val = pcall(getValue)
+	if ok then
+		anchor.setSelected(val)
+	end
+
+	return anchor
+end
+
+function AursUI.createButton(parent, label, xOffset, yOffset, onClickFunc, width)
+	local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
+	btn:SetSize(width or 80, 24)
+	btn:SetPoint("TOPLEFT", xOffset, yOffset)
+	btn:SetBackdrop(makeBackdrop(1))
+	btn:SetBackdropColor(0, 0, 0, 0)
+	btn:SetBackdropBorderColor(unpack(BORDER))
+
+	local text = btn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	text:SetPoint("CENTER")
+	text:SetText(label)
+	text:SetTextColor(0.73, 0.72, 0.75, 1)
+
+	btn:SetScript("OnEnter", function()
+		btn:SetBackdropBorderColor(TR, TG, TB, 1)
+		text:SetTextColor(1, 1, 1, 1)
+	end)
+	btn:SetScript("OnLeave", function()
+		btn:SetBackdropBorderColor(unpack(BORDER))
+		text:SetTextColor(0.73, 0.72, 0.75, 1)
+	end)
+	btn:SetScript("OnClick", onClickFunc)
+
+	return btn
+end
+
+function AursUI.createColorSwatch(parent, xOffset, yOffset, getColor, setColor)
+	local swatch = CreateFrame("Button", nil, parent, "BackdropTemplate")
+	swatch:SetSize(24, 24)
+	swatch:SetPoint("TOPLEFT", xOffset, yOffset)
+	swatch:SetBackdrop(makeBackdrop(1))
+	swatch:SetBackdropBorderColor(unpack(BORDER))
+
+	local tex = swatch:CreateTexture(nil, "ARTWORK")
+	tex:SetAllPoints()
+
+	local function refresh()
+		local r, g, b = getColor()
+		tex:SetColorTexture(r, g, b, 1)
+	end
+
+	pcall(refresh)
+
+	swatch:SetScript("OnClick", function()
+		local r, g, b = getColor()
+		ColorPickerFrame:SetupColorPickerAndShow({
+			hasOpacity = false,
+			r = r,
+			g = g,
+			b = b,
+			swatchFunc = function()
+				local nr, ng, nb = ColorPickerFrame:GetColorRGB()
+				setColor(nr, ng, nb)
+				tex:SetColorTexture(nr, ng, nb, 1)
+			end,
+			cancelFunc = function(prev)
+				setColor(prev.r, prev.g, prev.b)
+				tex:SetColorTexture(prev.r, prev.g, prev.b, 1)
+			end,
+		})
+	end)
+
+	swatch.refresh = refresh
+	return swatch
+end
+
+function AursUI.createLabel(parent, text, xOffset, yOffset, size)
+	local template
+	if size == "large" then
+		template = "GameFontNormalLarge"
+	elseif size == "small" then
+		template = "GameFontNormalSmall"
+	else
+		template = "GameFontNormal"
+	end
+	local fs = parent:CreateFontString(nil, "OVERLAY", template)
+	fs:SetPoint("TOPLEFT", xOffset, yOffset)
+	fs:SetText(text)
+	fs:SetTextColor(0.85, 0.85, 0.85, 1)
+	return fs
+end
+
+function AursUI.createSeparator(parent, yOffset, xPad)
+	xPad = xPad or 10
+	local line = parent:CreateTexture(nil, "ARTWORK")
+	line:SetHeight(1)
+	line:SetPoint("TOPLEFT", xPad, yOffset)
+	line:SetPoint("TOPRIGHT", -xPad, yOffset)
+	line:SetColorTexture(unpack(BORDER))
+	return line
+end
+
+-- The preview's behaviour lives in your options files. This is only its looks.
+function AursUI.createPreview(parent, yOffset)
+	local strip = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+	strip:SetHeight(72)
+	-- Two anchors stretch the strip to the parent's width
+	strip:SetPoint("TOPLEFT", 1, yOffset)
+	strip:SetPoint("TOPRIGHT", -1, yOffset)
+	strip:SetBackdrop(makeBackdrop(1))
+	strip:SetBackdropColor(unpack(WIDGET_BG))
+	strip:SetBackdropBorderColor(unpack(BORDER))
+
+	-- A real frame, not a bare texture, so a glow can be attached to it
+	local icon = CreateFrame("Frame", nil, strip)
+	icon:SetSize(44, 44)
+	-- Centred on a fixed spot, so it grows evenly when resized
+	icon:SetPoint("CENTER", strip, "LEFT", 44, 0)
+	icon.texture = icon:CreateTexture(nil, "ARTWORK")
+	icon.texture:SetAllPoints()
+	icon.texture:SetTexture("Interface\\Icons\\INV_Misc_Gem_Amethyst_02")
+	strip.icon = icon
+
+	local title = strip:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	title:SetPoint("LEFT", 90, 0)
+	title:SetText("Live preview")
+	title:SetTextColor(0.91, 0.9, 0.89, 1)
+
+	-- createButton anchors top left, so 0, 0 are placeholders that get replaced
+	strip.button = AursUI.createButton(strip, "Simulate ready", 0, 0, nil, 120)
+	strip.button:ClearAllPoints()
+	strip.button:SetPoint("RIGHT", -12, 0)
+
+	return strip
+end
+
+-- A row of joined buttons where one is selected. Same inputs as CreateDropdown.
+function AursUI.createSegmented(parent, xOffset, yOffset, options, getValue, setValue, segmentWidth)
+	segmentWidth = segmentWidth or 75
+
+	local holder = CreateFrame("Frame", nil, parent)
+	holder:SetSize(#options * segmentWidth, 24)
+	holder:SetPoint("TOPLEFT", xOffset, yOffset)
+
+	local buttons = {}
+	local function highlight(value)
+		for _, btn in ipairs(buttons) do
+			if btn.value == value then
+				btn:SetBackdropColor(TR, TG, TB, 1)
+				btn.text:SetTextColor(1, 1, 1, 1)
+				btn.text:SetShadowOffset(0, 0) -- no shadow behind black text
+			else
+				btn:SetBackdropColor(unpack(WIDGET_BG))
+				btn.text:SetTextColor(unpack(MUTED))
+				btn.text:SetShadowOffset(1, -1)
+			end
+		end
+	end
+
+	for i, opt in ipairs(options) do
+		local btn = CreateFrame("Button", nil, holder, "BackdropTemplate")
+		btn:SetSize(segmentWidth, 24)
+		btn:SetPoint("TOPLEFT", (i - 1) * segmentWidth, 0)
+		btn:SetBackdrop(makeBackdrop(1))
+		btn:SetBackdropBorderColor(unpack(BORDER))
+		btn.value = opt.value
+		btn.text = btn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+		btn.text:SetPoint("CENTER")
+		btn.text:SetText(opt.name)
+		btn:SetScript("OnClick", function()
+			highlight(opt.value)
+			setValue(opt.value)
+		end)
+		buttons[i] = btn
+	end
+
+	holder.setSelected = highlight
+
+	local ok, val = pcall(getValue)
+	highlight(ok and val or nil)
+
+	return holder
+end
+
+function AursUI.newLayout(parent, xOffset, startY, rowHeight)
+	xOffset = xOffset or 16
+	startY = startY or -10
+	rowHeight = rowHeight or 34
+
+	local cursor = startY
+	local L = {}
+
+	function L:y()
+		return cursor
+	end
+
+	function L:space(pixels)
+		cursor = cursor - (pixels or rowHeight)
+	end
+
+	function L:label(text, size)
+		local w = AursUI.createLabel(parent, text, xOffset, cursor, size)
+		cursor = cursor - (size == "large" and 28 or size == "small" and 20 or 24)
+		return w
+	end
+
+	function L:separator()
+		local w = AursUI.createSeparator(parent, cursor)
+		cursor = cursor - 14
+		return w
+	end
+
+	function L:slider(label, min, max, getValue, setValue, width)
+		local w = AursUI.createSlider(parent, label, xOffset, cursor, min, max, getValue, setValue, width)
+		cursor = cursor - 52
+		return w
+	end
+
+	function L:check(label, getValue, setValue)
+		local w = AursUI.createCheckbox(parent, label, xOffset, cursor, getValue, setValue)
+		cursor = cursor - rowHeight
+		return w
+	end
+
+	function L:segmented(options, getValue, setValue, segmentWidth)
+		local w = AursUI.createSegmented(parent, xOffset, cursor, options, getValue, setValue, segmentWidth)
+		cursor = cursor - rowHeight
+		return w
+	end
+
+	function L:dropdown(options, getValue, setValue, width)
+		local w = AursUI.createDropdown(parent, xOffset, cursor, options, getValue, setValue, width)
+		cursor = cursor - rowHeight
+		return w
+	end
+
+	function L:button(label, onClick, width)
+		local w = AursUI.createButton(parent, label, xOffset, cursor, onClick, width)
+		cursor = cursor - rowHeight
+		return w
+	end
+
+	function L:colorSwatch(getColor, setColor)
+		local w = AursUI.createColorSwatch(parent, xOffset, cursor, getColor, setColor)
+		cursor = cursor - rowHeight
+		return w
+	end
+
+	-- Places multiple widgets side by side on the same row.
+	-- Each item is a table with a 'type' field and type-specific fields.
+	--
+	-- Supported types:
+	--   { type="check",    label="...", getValue=fn, setValue=fn }
+	--   { type="button",   label="...", onClick=fn,  width=80 }
+	--   { type="dropdown", options={},  getValue=fn, setValue=fn, width=160 }
+	--   { type="segmented", options={}, getValue=fn, setValue=fn, width=75 }
+	--
+	-- spacing controls the gap between items (default 10).
+	--
+	-- Example:
+	--   L:row({
+	--     { type="check",  label="Enable", getValue=getEnabled, setValue=setEnabled },
+	--     { type="button", label="Preview", onClick=onPreview, width=90 },
+	--   })
+	function L:row(items, spacing)
+		spacing = spacing or 10
+		local yPos = cursor
+		local xPos = xOffset
+		local widgets = {}
+
+		for _, item in ipairs(items) do
+			local w
+			if item.type == "check" then
+				w = AursUI.createCheckbox(parent, item.label, xPos, yPos, item.getValue, item.setValue)
+				-- Switch (28) + gap (6) + the label's real width
+				xPos = xPos + 28 + 6 + w._text:GetStringWidth() + spacing
+			elseif item.type == "button" then
+				local bw = item.width or 80
+				w = AursUI.createButton(parent, item.label, xPos, yPos, item.onClick, bw)
+				xPos = xPos + bw + spacing
+			elseif item.type == "dropdown" then
+				local dw = item.width or 160
+				w = AursUI.createDropdown(parent, xPos, yPos, item.options, item.getValue, item.setValue, dw)
+				xPos = xPos + dw + spacing
+			elseif item.type == "segmented" then
+				local sw = item.width or 75
+				w = AursUI.createSegmented(parent, xPos, yPos, item.options, item.getValue, item.setValue, sw)
+				xPos = xPos + #item.options * sw + spacing
+			elseif item.type == "slider" then
+				local sw = item.width or 160
+				local minVal = item.min or 1
+				local maxVal = item.max or 120
+				w = AursUI.createSlider(
+					parent,
+					item.label,
+					xPos,
+					yPos,
+					minVal,
+					maxVal,
+					item.getValue,
+					item.setValue,
+					sw
+				)
+				w:SetWidth(sw)
+				xPos = xPos + sw + spacing
+			end
+			if w then
+				table.insert(widgets, w)
+			end
+		end
+
+		cursor = cursor - rowHeight
+		return unpack(widgets)
+	end
+
+	return L
+end

@@ -67,19 +67,6 @@ function TT.UpdateTrinket(frame, slotID)
 end
 
 function TT.UpdateTrinkets()
-	if TT.trinket1:IsShown() then
-		local start1, duration1 = GetInventoryItemCooldown("player", 13)
-		if start1 and duration1 then
-			TT.trinket1.cooldown:SetCooldown(start1, duration1)
-		end
-	end
-	if TT.trinket2:IsShown() then
-		local start2, duration2 = GetInventoryItemCooldown("player", 14)
-		if start2 and duration2 then
-			TT.trinket2.cooldown:SetCooldown(start2, duration2)
-		end
-	end
-
 	TT.UpdateTrinket(TT.trinket1, 13)
 	TT.UpdateTrinket(TT.trinket2, 14)
 	TT.UpdateTrinketLayout()

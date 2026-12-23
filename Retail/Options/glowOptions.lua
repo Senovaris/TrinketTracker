@@ -21,7 +21,7 @@ local function buildGlowPopup()
 	popupTitle:SetText(glowType:sub(1, 1):upper() .. glowType:sub(2) .. " Glow Settings")
 	local y = -30
 	local function AddSlider(label, key, min, max, isFloat)
-		local popupSlider = AursUI.CreateSlider(glowPopup, label, 15, y, min, max, function()
+		local popupSlider = AursUI.createSlider(glowPopup, label, 15, y, min, max, function()
 			return isFloat and math.floor(settings[key] * 100) or settings[key]
 		end, function(val)
 			settings[key] = isFloat and val / 100 or val
@@ -39,7 +39,7 @@ local function buildGlowPopup()
 		y = y - 60
 	end
 
-	local colorSwatch = AursUI.CreateColorSwatch(glowPopup, 15, y, function()
+	local colorSwatch = AursUI.createColorSwatch(glowPopup, 15, y, function()
 		return settings.r, settings.g, settings.b
 	end, function(r, g, b)
 		settings.r, settings.g, settings.b = r, g, b
@@ -101,10 +101,10 @@ function TT.InitGlowOptions(panel, layoutEngine, glowDropDown)
 	glowPopup:SetBackdrop({
 		bgFile = "Interface\\Buttons\\WHITE8x8",
 		edgeFile = "Interface\\Buttons\\WHITE8x8",
-		edgeSize = 2,
+		edgeSize = 1,
 	})
-	glowPopup:SetBackdropColor(0.05, 0.05, 0.05, 0.95)
-	glowPopup:SetBackdropBorderColor(1, 0.4, 0, 0.6)
+	glowPopup:SetBackdropColor(0, 0, 0, 0.97)
+	glowPopup:SetBackdropBorderColor(0.16, 0.16, 0.19, 1)
 	glowPopup:SetFrameLevel(panel:GetFrameLevel() + 20)
 	glowPopup:Hide()
 	popupTitle = glowPopup:CreateFontString(nil, "OVERLAY", "GameFontNormal")
@@ -113,7 +113,7 @@ function TT.InitGlowOptions(panel, layoutEngine, glowDropDown)
 	glowPopup:SetScript("OnShow", function()
 		buildGlowPopup()
 	end)
-	local testGlowButtonRow = layoutEngine:Row({
+	local testGlowButtonRow = layoutEngine:row({
 		{
 			type = "button",
 			label = "Test Glow",
